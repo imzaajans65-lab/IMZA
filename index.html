@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>İMZA AJANS • METİN YILMAZ — Çift Fotoğraf Seçim Ekranı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Koyu arduvaz (#070d19) zemin ve sıcak altın/kehribar vurgular */
+        :root {
+            --bg-slate: #070d19;
+            --bg-card: #101b33;
+            --gold-main: #d4af37;
+            --amber-accent: #f59e0b;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+            background-color: #070d19;
+            color: #f8fafc;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .font-editorial {
+            font-family: "Cormorant Garamond", Georgia, serif;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #f3d06b 0%, #d4af37 52%, #b4831e 100%);
+            color: #070d19;
+            box-shadow: 0 8px 22px -6px rgba(212, 175, 55, 0.42);
+            transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        @media (hover: hover) {
+            .gold-btn:hover {
+                transform: translateY(-1px);
+                filter: brightness(1.06);
+                box-shadow: 0 12px 26px -6px rgba(245, 158, 11, 0.52);
+            }
+        }
+
+        .studio-card {
+            background: linear-gradient(165deg, rgba(16, 27, 51, 0.96) 0%, rgba(9, 16, 31, 0.99) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.85);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070d19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+    </style>
+</head>
+<body class="min-h-dvh bg-[#070d19] text-slate-100 pb-16" style="padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);">
+
+    <!-- Bildirim Mesaj Kutusu -->
+    <div id="toastNotice" class="fixed top-3 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-md bg-slate-950/95 border border-amber-400/75 text-amber-200 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold flex items-center justify-between gap-3" style="margin-top: env(safe-area-inset-top, 0px);">
+        <span id="toastNoticeText" class="break-words min-w-0">İşlem tamamlandı.</span>
+        <button type="button" onclick="hideToastNotice()" class="text-amber-400 hover:text-white font-extrabold px-2 py-0.5 rounded-lg cursor-pointer shrink-0">✕</button>
+    </div>
+
+    <!-- Özel Silme Onay Penceresi -->
+    <div id="deleteConfirmModal" class="fixed inset-0 z-[105] hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="studio-card rounded-2xl w-full max-w-sm p-5 space-y-4 text-center">
+            <div class="w-11 h-11 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 flex items-center justify-center mx-auto text-base font-extrabold">!</div>
+            <div class="space-y-1">
+                <h3 class="text-sm font-extrabold text-amber-300">Kaydı Kalıcı Sil</h3>
+                <p id="deleteConfirmDesc" class="text-xs text-slate-300 leading-relaxed">Bu kayıt listeden kalıcı olarak silinecek.</p>
+            </div>
+            <div class="flex items-center gap-2.5 pt-1">
+                <button type="button" id="confirmDeleteYesBtn" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs cursor-pointer transition">Sil</button>
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2.5 px-3 rounded-xl text-xs cursor-pointer transition">Vazgeç</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- İsteğe Bağlı Ajans WhatsApp Ayarı Penceresi -->
+    <div id="whatsappPhoneModal" class="fixed inset-0 z-[105] hidden bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="studio-card rounded-2xl w-full max-w-sm p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-amber-500/20 pb-2.5">
+                <h3 class="text-sm font-extrabold text-amber-300">WhatsApp Gönderim Ayarı</h3>
+                <button type="button" onclick="closePhoneModal()" class="text-slate-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <label for="agencyWhatsappPhoneInput" class="block text-[11px] font-bold text-amber-200">
+                    Ajans WhatsApp Numarası (İsteğe Bağlı)
+                </label>
+                <input type="tel" id="agencyWhatsappPhoneInput" placeholder="Örn: 0545 555 00 00" class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-xl px-3 py-2.5 text-amber-100 outline-none tabular-nums">
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Boş bırakırsanız WhatsApp açıldığında kişiyi veya sohbeti kendiniz seçersiniz. Numara yazarsanız doğrudan o numaraya yönlendirilir.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="saveAgencyPhoneSetting()" class="flex-1 gold-btn font-extrabold py-2.5 px-3 rounded-xl text-xs cursor-pointer">Kaydet</button>
+                <button type="button" onclick="clearAgencyPhoneSetting()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-2.5 px-3 rounded-xl text-xs cursor-pointer">Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Üst Başlık ve İki Ana Sekme -->
+    <header class="sticky top-0 z-40 bg-[#070d19]/95 backdrop-blur-md border-b border-amber-500/25 px-3 sm:px-6 py-3" style="padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-400">
+                    İMZA AJANS • METİN YILMAZ
+                </div>
+                <h1 class="font-editorial text-xl sm:text-2xl font-bold text-amber-100 tracking-wide truncate">
+                    Çift Fotoğraf Seçim Ekranı
+                </h1>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-2">
+                <button type="button" onclick="openPhoneModal()" class="bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer transition shrink-0">
+                    WhatsApp No
+                </button>
+
+                <div class="inline-flex bg-slate-950 p-1 rounded-2xl border border-amber-500/30 text-xs font-extrabold">
+                    <button type="button" id="tabSelectionBtn" onclick="switchMainTab('selection')" class="px-3.5 py-2 rounded-xl gold-btn cursor-pointer">
+                        Seçim Ekranı
+                    </button>
+                    <button type="button" id="tabRecordsBtn" onclick="switchMainTab('records')" class="px-3.5 py-2 rounded-xl text-slate-300 hover:text-amber-200 cursor-pointer transition tabular-nums">
+                        Kayıtlarım (<span id="headerRecordCount">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+        <!-- ===================================================================== -->
+        <!-- 1. SEÇİM EKRANI                                                       -->
+        <!-- ===================================================================== -->
+        <section id="selectionScreen" class="space-y-5">
+            <form id="selectionForm" onsubmit="handleGenerateMessage(event)" class="studio-card rounded-3xl p-5 sm:p-7 space-y-5">
+                <div class="border-b border-amber-500/20 pb-3.5">
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-amber-100">
+                        Albüm, Kapak &amp; Kanvas Seçimi
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                        Bilgileri ve fotoğraf numaralarını yazıp <b class="text-amber-300">Mesajı Oluştur</b> butonuna basın; hazır mesajı kopyalayın veya WhatsApp'tan gönderin.
+                    </p>
+                </div>
+
+                <!-- Çift Adı & Çekim Türü / Not -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="coupleNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">
+                            Çift Adı *
+                        </label>
+                        <input type="text" id="coupleNameInput" required placeholder="Örn: Deniz &amp; Selin Karahan" class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-600 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="shootTypeInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">
+                            Çekim Türü / Not
+                        </label>
+                        <input type="text" id="shootTypeInput" placeholder="Örn: Düğün &amp; Dış Çekim" class="w-full min-w-0 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- WeTransfer / Bulut Bağlantısı -->
+                <div>
+                    <label for="wetransferLinkInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">
+                        WeTransfer / Bulut Bağlantısı
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input type="url" id="wetransferLinkInput" placeholder="https://wetransfer.com/downloads/..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 placeholder-slate-600 outline-none">
+                        <button type="button" onclick="openWetransferLink()" class="bg-slate-900 hover:bg-slate-800 border border-amber-500/35 text-amber-300 font-bold px-3.5 py-2.5 rounded-xl text-xs cursor-pointer shrink-0">
+                            Aç ↗
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Albüm Modeli & Albüm Ebatı -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label for="albumModelSelect" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Albüm Modeli
+                        </label>
+                        <select id="albumModelSelect" onchange="handleAlbumModelSelectChange()" class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-100 outline-none cursor-pointer">
+                            <option value="Kristal Kapak Albüm">Kristal Kapak Albüm</option>
+                            <option value="Kadife Albüm">Kadife Albüm</option>
+                            <option value="Süet Kapak Albüm">Süet Kapak Albüm</option>
+                            <option value="Ahşap Kutulu Özel Albüm">Ahşap Kutulu Özel Albüm</option>
+                            <option value="Deri Kapak Albüm">Deri Kapak Albüm</option>
+                            <option value="CUSTOM">Özel Model Yaz...</option>
+                        </select>
+                        <input type="text" id="albumModelCustomInput" placeholder="Özel albüm modelini yazın..." class="hidden w-full min-w-0 bg-slate-950 border border-amber-400/50 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-amber-100 placeholder-slate-600 outline-none">
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="albumSizeSelect" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Albüm Ebatı
+                        </label>
+                        <select id="albumSizeSelect" onchange="handleAlbumSizeSelectChange()" class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-100 outline-none cursor-pointer">
+                            <option value="25x50 cm">25x50 cm</option>
+                            <option value="30x60 cm" selected>30x60 cm</option>
+                            <option value="30x75 cm">30x75 cm</option>
+                            <option value="35x70 cm">35x70 cm</option>
+                            <option value="CUSTOM">Özel Ebat Yaz...</option>
+                        </select>
+                        <input type="text" id="albumSizeCustomInput" placeholder="Özel ebat yazın (örn: 40x80 cm)..." class="hidden w-full min-w-0 bg-slate-950 border border-amber-400/50 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-amber-100 placeholder-slate-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Albüm Fotoğraf Numaraları -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label for="albumPhotosInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                            Albüm Fotoğraf Numaraları *
+                        </label>
+                        <span id="uniquePhotoCountBadge" class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-extrabold tabular-nums">
+                            0 Benzersiz Fotoğraf
+                        </span>
+                    </div>
+                    <textarea id="albumPhotosInput" rows="4" oninput="updateUniquePhotoCount()" placeholder="Örn: 012, 024, 038, 051, 067, 089, 104..." class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-2xl p-3.5 text-sm text-amber-100 placeholder-slate-600 outline-none tabular-nums"></textarea>
+                    <p class="text-[11px] text-slate-400">
+                        Numaraları virgül, boşluk veya alt satırla yazabilirsiniz; tekrarlanan numaralar otomatik tek sayılır.
+                    </p>
+                </div>
+
+                <!-- Kapak Fotoğrafı Numarası & Kanvas Tablo Fotoğrafı Numarası + Kanvas Ebadı -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="coverPhotoInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">
+                            Kapak Fotoğrafı Numarası *
+                        </label>
+                        <input type="text" id="coverPhotoInput" placeholder="Örn: 024" class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-amber-200 placeholder-slate-600 outline-none tabular-nums">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="canvasPhotoInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1.5">
+                                Kanvas Tablo No *
+                            </label>
+                            <input type="text" id="canvasPhotoInput" placeholder="Örn: 104" class="w-full min-w-0 bg-slate-950 border border-amber-500/35 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-amber-200 placeholder-slate-600 outline-none tabular-nums">
+                        </div>
+                        <div>
+                            <label for="canvasSizeInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-1.5">
+                                Kanvas Ebadı
+                            </label>
+                            <input type="text" id="canvasSizeInput" placeholder="Örn: 70x100 cm" class="w-full min-w-0 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-600 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Uyarı Mesajı -->
+                <div id="selectionFormError" class="hidden bg-red-950/85 border border-red-500/50 text-red-200 rounded-xl px-4 py-2.5 text-xs font-bold"></div>
+
+                <!-- Birincil Buton: Mesajı Oluştur -->
+                <div class="pt-1 flex items-center justify-end gap-3 flex-wrap">
+                    <button type="button" onclick="resetSelectionForm()" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold px-4 py-3 rounded-2xl text-xs cursor-pointer transition">
+                        Formu Temizle
+                    </button>
+                    <button type="submit" class="gold-btn font-extrabold px-6 py-3 rounded-2xl text-sm cursor-pointer">
+                        Mesajı Oluştur
+                    </button>
+                </div>
+            </form>
+
+            <!-- Hazırlanan Mesaj Kutusu -->
+            <div id="generatedMessageBox" class="hidden studio-card rounded-3xl p-5 sm:p-6 border border-amber-400/45 space-y-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        Hazırlanan Seçim Mesajı
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="copyCurrentGeneratedMessage()" class="bg-slate-900 hover:bg-slate-800 border border-amber-400/45 text-amber-200 font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer transition">
+                            Mesajı Kopyala
+                        </button>
+                        <button type="button" onclick="sendCurrentMessageOnWhatsApp()" class="gold-btn font-extrabold px-4 py-2 rounded-xl text-xs cursor-pointer transition">
+                            WhatsApp'ta Gönder
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="generatedMessageTextarea" rows="10" readonly class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm text-slate-100 leading-relaxed outline-none tabular-nums"></textarea>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 2. KAYITLARIM                                                         -->
+        <!-- ===================================================================== -->
+        <section id="recordsScreen" class="hidden space-y-5">
+            <div class="studio-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-amber-100">
+                        Kayıtlarım
+                    </h2>
+                    <p class="text-xs text-slate-400">
+                        Kaydedilen çift seçimlerini inceleyebilir, kopyalayabilir, WhatsApp'tan gönderebilir, durumunu güncelleyebilir veya iş bitince silebilirsiniz.
+                    </p>
+                </div>
+
+                <button type="button" onclick="startNewRecord()" class="gold-btn font-extrabold px-4 py-2.5 rounded-2xl text-xs sm:text-sm cursor-pointer shrink-0">
+                    + Yeni Kayıt
+                </button>
+            </div>
+
+            <div id="recordsListContainer" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_RECORDS_KEY = 'imza_ajans_simple_records_v1';
+            const STORAGE_PHONE_KEY = 'imza_ajans_whatsapp_phone_v1';
+
+            let records = [];
+            let agencyPhone = '';
+            let currentActiveMessage = '';
+            let pendingDeleteId = null;
+            let toastTimer = null;
+
+            // Beklenmeyen hatalarda ekranın boş kalmasını önle
+            window.addEventListener('error', function () {
+                try {
+                    showToastNotice('Bir işlem sırasında uyarı oluştu.');
+                } catch (_) {}
+            });
+
+            window.addEventListener('unhandledrejection', function (event) {
+                try {
+                    if (event && typeof event.preventDefault === 'function') {
+                        event.preventDefault();
+                    }
+                } catch (_) {}
+            });
+
+            function showToastNotice(message) {
+                try {
+                    const box = document.getElementById('toastNotice');
+                    const txt = document.getElementById('toastNoticeText');
+                    if (!box || !txt) return;
+                    txt.textContent = String(message || 'İşlem tamamlandı.');
+                    box.classList.remove('hidden');
+                    if (toastTimer) clearTimeout(toastTimer);
+                    toastTimer = setTimeout(function () {
+                        box.classList.add('hidden');
+                    }, 3000);
+                } catch (_) {}
+            }
+
+            window.hideToastNotice = function () {
+                const box = document.getElementById('toastNotice');
+                if (box) box.classList.add('hidden');
+            };
+
+            function copyTextToClipboard(text, successMessage) {
+                const value = String(text || '');
+                if (!value) {
+                    showToastNotice('Kopyalanacak mesaj bulunamadı.');
+                    return;
+                }
+                try {
+                    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                        navigator.clipboard.writeText(value).then(function () {
+                            showToastNotice(successMessage || 'Mesaj panoya kopyalandı.');
+                        }).catch(function () {
+                            fallbackCopy(value, successMessage);
+                        });
+                        return;
+                    }
+                } catch (_) {}
+                fallbackCopy(value, successMessage);
+            }
+
+            function fallbackCopy(value, successMessage) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = value;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToastNotice(successMessage || 'Mesaj panoya kopyalandı.');
+                } catch (_) {
+                    showToastNotice('Kopyalama yapılamadı.');
+                }
+            }
+
+            function parseUniquePhotoNumbers(rawInput) {
+                if (!rawInput) return [];
+                const tokens = String(rawInput)
+                    .split(/[\s,;\n\r\t|]+/)
+                    .map(function (t) { return t.trim().replace(/^#+/, '').toUpperCase(); })
+                    .filter(Boolean);
+
+                const seen = new Set();
+                const unique = [];
+                for (let i = 0; i < tokens.length; i++) {
+                    if (!seen.has(tokens[i])) {
+                        seen.add(tokens[i]);
+                        unique.push(tokens[i]);
+                    }
+                }
+                return unique;
+            }
+
+            function normalizePhotoNumber(rawInput) {
+                return String(rawInput || '').trim().replace(/^#+/, '').toUpperCase();
+            }
+
+            function getSelectedAlbumModel() {
+                const sel = document.getElementById('albumModelSelect').value;
+                if (sel === 'CUSTOM') {
+                    return document.getElementById('albumModelCustomInput').value.trim() || 'Özel Albüm Modeli';
+                }
+                return sel;
+            }
+
+            function getSelectedAlbumSize() {
+                const sel = document.getElementById('albumSizeSelect').value;
+                if (sel === 'CUSTOM') {
+                    return document.getElementById('albumSizeCustomInput').value.trim() || 'Özel Ebat';
+                }
+                return sel;
+            }
+
+            function setAlbumModelControl(modelValue) {
+                const selectEl = document.getElementById('albumModelSelect');
+                const customEl = document.getElementById('albumModelCustomInput');
+                const clean = String(modelValue || '').trim() || 'Kristal Kapak Albüm';
+                const optionExists = Array.from(selectEl.options).some(function (opt) {
+                    return opt.value === clean;
+                });
+
+                if (optionExists) {
+                    selectEl.value = clean;
+                    customEl.classList.add('hidden');
+                    customEl.value = '';
+                } else {
+                    selectEl.value = 'CUSTOM';
+                    customEl.classList.remove('hidden');
+                    customEl.value = clean;
+                }
+            }
+
+            function setAlbumSizeControl(sizeValue) {
+                const selectEl = document.getElementById('albumSizeSelect');
+                const customEl = document.getElementById('albumSizeCustomInput');
+                const clean = String(sizeValue || '').trim() || '30x60 cm';
+                const optionExists = Array.from(selectEl.options).some(function (opt) {
+                    return opt.value === clean;
+                });
+
+                if (optionExists) {
+                    selectEl.value = clean;
+                    customEl.classList.add('hidden');
+                    customEl.value = '';
+                } else {
+                    selectEl.value = 'CUSTOM';
+                    customEl.classList.remove('hidden');
+                    customEl.value = clean;
+                }
+            }
+
+            window.handleAlbumModelSelectChange = function () {
+                const isCustom = document.getElementById('albumModelSelect').value === 'CUSTOM';
+                const customEl = document.getElementById('albumModelCustomInput');
+                if (isCustom) {
+                    customEl.classList.remove('hidden');
+                    customEl.focus();
+                } else {
+                    customEl.classList.add('hidden');
+                }
+            };
+
+            window.handleAlbumSizeSelectChange = function () {
+                const isCustom = document.getElementById('albumSizeSelect').value === 'CUSTOM';
+                const customEl = document.getElementById('albumSizeCustomInput');
+                if (isCustom) {
+                    customEl.classList.remove('hidden');
+                    customEl.focus();
+                } else {
+                    customEl.classList.add('hidden');
+                }
+            };
+
+            window.updateUniquePhotoCount = function () {
+                const raw = document.getElementById('albumPhotosInput').value;
+                const uniqueList = parseUniquePhotoNumbers(raw);
+                const badge = document.getElementById('uniquePhotoCountBadge');
+                if (badge) {
+                    badge.textContent = uniqueList.length + ' Benzersiz Fotoğraf';
+                }
+            };
+
+            window.openWetransferLink = function () {
+                const url = document.getElementById('wetransferLinkInput').value.trim();
+                if (!url) {
+                    showToastNotice('Önce bir WeTransfer veya bulut bağlantısı girin.');
+                    return;
+                }
+                try {
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                } catch (_) {
+                    showToastNotice('Bağlantı açılamadı.');
+                }
+            };
+
+            function buildSummaryMessage(record) {
+                const photosText = record.albumPhotos.length
+                    ? record.albumPhotos.map(function (n) { return '#' + n; }).join(', ')
+                    : 'Belirtilmedi';
+
+                const canvasLine = record.canvasPhoto
+                    ? '#' + record.canvasPhoto + (record.canvasSize ? ' (' + record.canvasSize + ')' : '')
+                    : 'Belirtilmedi';
+
+                const lines = [
+                    'İMZA AJANS • METİN YILMAZ — FOTOĞRAF SEÇİM ÖZETİ',
+                    'Çift Adı: ' + record.coupleName,
+                    record.shootType ? 'Çekim Türü / Not: ' + record.shootType : null,
+                    record.wetransferLink ? 'WeTransfer / Bulut Linki: ' + record.wetransferLink : null,
+                    'Albüm Modeli: ' + record.albumModel,
+                    'Albüm Ebatı: ' + record.albumSize,
+                    'Albüm Fotoğrafları (' + record.albumPhotos.length + ' Adet): ' + photosText,
+                    'Kapak Fotoğrafı No: #' + record.coverPhoto,
+                    'Kanvas Tablo No: ' + canvasLine
+                ];
+
+                return lines.filter(Boolean).join('\n');
+            }
+
+            function saveRecordsToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+                } catch (_) {}
+                updateRecordCounter();
+            }
+
+            function loadRecordsFromStorage() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+                    if (!raw) {
+                        records = [];
+                        return;
+                    }
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed)) {
+                        records = [];
+                        return;
+                    }
+                    records = parsed.map(function (item, idx) {
+                        const photos = Array.isArray(item.albumPhotos)
+                            ? parseUniquePhotoNumbers(item.albumPhotos.join(', '))
+                            : parseUniquePhotoNumbers(item.albumPhotos || '');
+                        const normalized = {
+                            id: String(item.id || ('rec_' + (Date.now() + idx))),
+                            coupleName: String(item.coupleName || 'İsimsiz Çift'),
+                            shootType: String(item.shootType || ''),
+                            wetransferLink: String(item.wetransferLink || ''),
+                            albumModel: String(item.albumModel || 'Kristal Kapak Albüm'),
+                            albumSize: String(item.albumSize || '30x60 cm'),
+                            albumPhotos: photos,
+                            coverPhoto: normalizePhotoNumber(item.coverPhoto || ''),
+                            canvasPhoto: normalizePhotoNumber(item.canvasPhoto || ''),
+                            canvasSize: String(item.canvasSize || ''),
+                            status: item.status === 'Tamamlandı' ? 'Tamamlandı' : 'Beklemede',
+                            createdAt: String(item.createdAt || '')
+                        };
+                        normalized.message = String(item.message || buildSummaryMessage(normalized));
+                        return normalized;
+                    });
+                } catch (_) {
+                    records = [];
+                }
+            }
+
+            function loadPhoneSetting() {
+                try {
+                    agencyPhone = String(localStorage.getItem(STORAGE_PHONE_KEY) || '').trim();
+                } catch (_) {
+                    agencyPhone = '';
+                }
+            }
+
+            function updateRecordCounter() {
+                const badge = document.getElementById('headerRecordCount');
+                if (badge) {
+                    badge.textContent = String(records.length);
+                }
+            }
+
+            window.switchMainTab = function (tabName) {
+                const selectionSec = document.getElementById('selectionScreen');
+                const recordsSec = document.getElementById('recordsScreen');
+                const tabSelBtn = document.getElementById('tabSelectionBtn');
+                const tabRecBtn = document.getElementById('tabRecordsBtn');
+
+                if (tabName === 'records') {
+                    selectionSec.classList.add('hidden');
+                    recordsSec.classList.remove('hidden');
+                    tabRecBtn.className = 'px-3.5 py-2 rounded-xl gold-btn cursor-pointer tabular-nums';
+                    tabSelBtn.className = 'px-3.5 py-2 rounded-xl text-slate-300 hover:text-amber-200 cursor-pointer transition';
+                    renderRecordsList();
+                } else {
+                    recordsSec.classList.add('hidden');
+                    selectionSec.classList.remove('hidden');
+                    tabSelBtn.className = 'px-3.5 py-2 rounded-xl gold-btn cursor-pointer';
+                    tabRecBtn.className = 'px-3.5 py-2 rounded-xl text-slate-300 hover:text-amber-200 cursor-pointer transition tabular-nums';
+                    updateUniquePhotoCount();
+                }
+            };
+
+            window.startNewRecord = function () {
+                resetSelectionForm();
+                window.switchMainTab('selection');
+                document.getElementById('coupleNameInput').focus();
+            };
+
+            window.resetSelectionForm = function () {
+                document.getElementById('selectionForm').reset();
+                setAlbumModelControl('Kristal Kapak Albüm');
+                setAlbumSizeControl('30x60 cm');
+                document.getElementById('selectionFormError').classList.add('hidden');
+                document.getElementById('generatedMessageBox').classList.add('hidden');
+                currentActiveMessage = '';
+                updateUniquePhotoCount();
+            };
+
+            window.handleGenerateMessage = function (event) {
+                event.preventDefault();
+                const errorBox = document.getElementById('selectionFormError');
+                errorBox.classList.add('hidden');
+
+                const coupleName = document.getElementById('coupleNameInput').value.trim();
+                const shootType = document.getElementById('shootTypeInput').value.trim();
+                const wetransferLink = document.getElementById('wetransferLinkInput').value.trim();
+                const albumModel = getSelectedAlbumModel();
+                const albumSize = getSelectedAlbumSize();
+                const albumPhotos = parseUniquePhotoNumbers(document.getElementById('albumPhotosInput').value);
+                const coverPhoto = normalizePhotoNumber(document.getElementById('coverPhotoInput').value);
+                const canvasPhoto = normalizePhotoNumber(document.getElementById('canvasPhotoInput').value);
+                const canvasSize = document.getElementById('canvasSizeInput').value.trim();
+
+                if (!coupleName) {
+                    errorBox.textContent = 'Lütfen çift adını girin.';
+                    errorBox.classList.remove('hidden');
+                    document.getElementById('coupleNameInput').focus();
+                    return;
+                }
+                if (albumPhotos.length === 0) {
+                    errorBox.textContent = 'Lütfen en az bir albüm fotoğraf numarası girin.';
+                    errorBox.classList.remove('hidden');
+                    document.getElementById('albumPhotosInput').focus();
+                    return;
+                }
+                if (!coverPhoto) {
+                    errorBox.textContent = 'Lütfen kapak fotoğrafı numarasını girin.';
+                    errorBox.classList.remove('hidden');
+                    document.getElementById('coverPhotoInput').focus();
+                    return;
+                }
+                if (!canvasPhoto) {
+                    errorBox.textContent = 'Lütfen kanvas tablo fotoğrafı numarasını girin.';
+                    errorBox.classList.remove('hidden');
+                    document.getElementById('canvasPhotoInput').focus();
+                    return;
+                }
+
+                const nowLabel = new Date().toLocaleString('tr-TR', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const newRecord = {
+                    id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    coupleName: coupleName,
+                    shootType: shootType,
+                    wetransferLink: wetransferLink,
+                    albumModel: albumModel,
+                    albumSize: albumSize,
+                    albumPhotos: albumPhotos,
+                    coverPhoto: coverPhoto,
+                    canvasPhoto: canvasPhoto,
+                    canvasSize: canvasSize,
+                    status: 'Beklemede',
+                    createdAt: nowLabel
+                };
+                newRecord.message = buildSummaryMessage(newRecord);
+
+                records.unshift(newRecord);
+                saveRecordsToStorage();
+
+                currentActiveMessage = newRecord.message;
+                document.getElementById('generatedMessageTextarea').value = currentActiveMessage;
+                document.getElementById('generatedMessageBox').classList.remove('hidden');
+                document.getElementById('generatedMessageBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                showToastNotice('Mesaj oluşturuldu ve Kayıtlarım listesine eklendi.');
+            };
+
+            window.copyCurrentGeneratedMessage = function () {
+                copyTextToClipboard(currentActiveMessage, 'Seçim mesajı panoya kopyalandı.');
+            };
+
+            function openWhatsAppWithMessage(messageText) {
+                const cleanMsg = String(messageText || '').trim();
+                if (!cleanMsg) {
+                    showToastNotice('Gönderilecek mesaj bulunamadı.');
+                    return;
+                }
+
+                const digits = String(agencyPhone || '').replace(/\D/g, '');
+                let waPhone = '';
+                if (digits.length === 11 && digits.startsWith('0')) {
+                    waPhone = '90' + digits.slice(1);
+                } else if (digits.length === 10) {
+                    waPhone = '90' + digits;
+                } else if (digits.length >= 11) {
+                    waPhone = digits;
+                }
+
+                const waUrl = waPhone
+                    ? 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(cleanMsg)
+                    : 'https://wa.me/?text=' + encodeURIComponent(cleanMsg);
+
+                try {
+                    window.open(waUrl, '_blank', 'noopener,noreferrer');
+                } catch (_) {
+                    showToastNotice('WhatsApp bağlantısı açılamadı.');
+                }
+            }
+
+            window.sendCurrentMessageOnWhatsApp = function () {
+                openWhatsAppWithMessage(currentActiveMessage);
+            };
+
+            // =====================================================================
+            // KAYITLARIM İŞLEMLERİ
+            // =====================================================================
+            window.toggleRecordStatus = function (recordId) {
+                const rec = records.find(function (r) { return r.id === recordId; });
+                if (!rec) return;
+                rec.status = rec.status === 'Tamamlandı' ? 'Beklemede' : 'Tamamlandı';
+                saveRecordsToStorage();
+                renderRecordsList();
+                showToastNotice(rec.coupleName + ' durumu "' + rec.status + '" yapıldı.');
+            };
+
+            window.copyRecordMessage = function (recordId) {
+                const rec = records.find(function (r) { return r.id === recordId; });
+                if (!rec) return;
+                const msg = rec.message || buildSummaryMessage(rec);
+                copyTextToClipboard(msg, rec.coupleName + ' mesajı kopyalandı.');
+            };
+
+            window.sendRecordOnWhatsApp = function (recordId) {
+                const rec = records.find(function (r) { return r.id === recordId; });
+                if (!rec) return;
+                const msg = rec.message || buildSummaryMessage(rec);
+                openWhatsAppWithMessage(msg);
+            };
+
+            window.askDeleteRecord = function (recordId) {
+                const rec = records.find(function (r) { return r.id === recordId; });
+                if (!rec) return;
+                pendingDeleteId = recordId;
+                document.getElementById('deleteConfirmDesc').textContent =
+                    '"' + rec.coupleName + '" kaydı kalıcı olarak silinecek. İşiniz bittiyse onaylayabilirsiniz.';
+                document.getElementById('deleteConfirmModal').classList.remove('hidden');
+            };
+
+            window.closeDeleteModal = function () {
+                pendingDeleteId = null;
+                document.getElementById('deleteConfirmModal').classList.add('hidden');
+            };
+
+            function performDeleteRecord() {
+                if (!pendingDeleteId) return;
+                const targetId = pendingDeleteId;
+                const targetRec = records.find(function (r) { return r.id === targetId; });
+                records = records.filter(function (r) { return r.id !== targetId; });
+                saveRecordsToStorage();
+                window.closeDeleteModal();
+                renderRecordsList();
+                showToastNotice((targetRec ? targetRec.coupleName : 'Kayıt') + ' silindi.');
+            }
+
+            function renderRecordsList() {
+                updateRecordCounter();
+                const container = document.getElementById('recordsListContainer');
+                if (!container) return;
+
+                if (!records.length) {
+                    container.innerHTML =
+                        '<div class="studio-card rounded-3xl p-8 text-center space-y-3">' +
+                        '<p class="text-sm font-bold text-amber-200">Henüz kayıtlı seçim bulunmuyor.</p>' +
+                        '<p class="text-xs text-slate-400">Seçim Ekranı üzerinden yeni bir seçim oluşturup kaydedebilirsiniz.</p>' +
+                        '</div>';
+                    return;
+                }
+
+                container.innerHTML = records.map(function (rec) {
+                    const isDone = rec.status === 'Tamamlandı';
+                    const statusBadgeClass = isDone
+                        ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/45'
+                        : 'bg-amber-500/15 text-amber-200 border-amber-400/45';
+                    const toggleBtnLabel = isDone ? 'Beklemede Yap' : 'Tamamlandı Yap';
+                    const photoListText = rec.albumPhotos.length
+                        ? rec.albumPhotos.map(function (n) { return '#' + n; }).join(', ')
+                        : 'Numara girilmedi';
+
+                    return (
+                        '<article class="studio-card rounded-3xl p-5 sm:p-6 space-y-4 tabular-nums">' +
+                        '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-amber-500/15 pb-3.5">' +
+                        '<div class="space-y-1 min-w-0">' +
+                        '<div class="flex items-center gap-2.5 flex-wrap">' +
+                        '<h3 class="font-editorial text-2xl font-bold text-amber-100">' + rec.coupleName + '</h3>' +
+                        '<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ' + statusBadgeClass + '">' + rec.status + '</span>' +
+                        '</div>' +
+                        '<div class="text-xs text-slate-400 flex items-center gap-2 flex-wrap">' +
+                        (rec.shootType ? '<span>' + rec.shootType + '</span><span>•</span>' : '') +
+                        '<span>' + (rec.createdAt || 'Kayıtlı') + '</span>' +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<button type="button" onclick="toggleRecordStatus(\'' + rec.id + '\')" class="bg-slate-900 hover:bg-slate-800 border border-amber-500/35 text-amber-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer transition">' + toggleBtnLabel + '</button>' +
+                        '<button type="button" onclick="copyRecordMessage(\'' + rec.id + '\')" class="bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer transition">Mesajı Kopyala</button>' +
+                        '<button type="button" onclick="sendRecordOnWhatsApp(\'' + rec.id + '\')" class="gold-btn font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer transition">WhatsApp</button>' +
+                        '<button type="button" onclick="askDeleteRecord(\'' + rec.id + '\')" class="bg-red-950/75 hover:bg-red-900 border border-red-500/40 text-red-200 font-bold px-3 py-2 rounded-xl text-xs cursor-pointer transition">Sil</button>' +
+                        '</div>' +
+                        '</div>' +
+
+                        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">' +
+                        '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">' +
+                        '<div class="text-[10px] font-extrabold uppercase text-amber-400">Albüm Modeli &amp; Ebatı</div>' +
+                        '<div class="text-sm font-bold text-amber-100 mt-0.5">' + rec.albumModel + ' • ' + rec.albumSize + '</div>' +
+                        '</div>' +
+                        '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">' +
+                        '<div class="text-[10px] font-extrabold uppercase text-amber-400">Kapak Fotoğrafı</div>' +
+                        '<div class="text-sm font-extrabold text-amber-200 mt-0.5">#' + rec.coverPhoto + '</div>' +
+                        '</div>' +
+                        '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">' +
+                        '<div class="text-[10px] font-extrabold uppercase text-amber-400">Kanvas Tablo</div>' +
+                        '<div class="text-sm font-extrabold text-amber-200 mt-0.5">#' + rec.canvasPhoto + (rec.canvasSize ? ' <span class="text-xs font-semibold text-slate-300">(' + rec.canvasSize + ')</span>' : '') + '</div>' +
+                        '</div>' +
+                        '</div>' +
+
+                        '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs">' +
+                        '<div class="font-extrabold text-amber-300">Albüm Fotoğraf Numaraları (' + rec.albumPhotos.length + ' Fotoğraf)</div>' +
+                        '<div class="text-slate-200 leading-relaxed break-words">' + photoListText + '</div>' +
+                        (rec.wetransferLink
+                            ? '<div class="pt-1.5 border-t border-slate-800/80"><a href="' + rec.wetransferLink + '" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:text-amber-200 font-semibold underline break-all">WeTransfer / Bulut Bağlantısı: ' + rec.wetransferLink + ' ↗</a></div>'
+                            : '') +
+                        '</div>' +
+                        '</article>'
+                    );
+                }).join('');
+            }
+
+            // =====================================================================
+            // İSTEĞE BAĞLI AJANS WHATSAPP NUMARASI AYARI
+            // =====================================================================
+            window.openPhoneModal = function () {
+                document.getElementById('agencyWhatsappPhoneInput').value = agencyPhone;
+                document.getElementById('whatsappPhoneModal').classList.remove('hidden');
+            };
+
+            window.closePhoneModal = function () {
+                document.getElementById('whatsappPhoneModal').classList.add('hidden');
+            };
+
+            window.saveAgencyPhoneSetting = function () {
+                agencyPhone = document.getElementById('agencyWhatsappPhoneInput').value.trim();
+                try {
+                    localStorage.setItem(STORAGE_PHONE_KEY, agencyPhone);
+                } catch (_) {}
+                window.closePhoneModal();
+                showToastNotice(agencyPhone ? 'WhatsApp numarası kaydedildi.' : 'WhatsApp numarası boş bırakıldı.');
+            };
+
+            window.clearAgencyPhoneSetting = function () {
+                agencyPhone = '';
+                document.getElementById('agencyWhatsappPhoneInput').value = '';
+                try {
+                    localStorage.removeItem(STORAGE_PHONE_KEY);
+                } catch (_) {}
+                window.closePhoneModal();
+                showToastNotice('WhatsApp numarası temizlendi.');
+            };
+
+            function initApp() {
+                loadPhoneSetting();
+                loadRecordsFromStorage();
+                updateRecordCounter();
+
+                const confirmBtn = document.getElementById('confirmDeleteYesBtn');
+                if (confirmBtn) {
+                    confirmBtn.addEventListener('click', performDeleteRecord);
+                }
+
+                window.switchMainTab('selection');
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
